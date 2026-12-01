@@ -58,12 +58,25 @@ What follows from it:
   ruleset. A repository whose CI lacks it merges only through a bypass.
 - **CI runs on pull requests and on every push to a trunk.** `promote.yml` reads the run on
   `develop`; the deploy and the release follow the run on `main`.
+- **A trunk push repeats no check its tree already passed.** Where there is a `develop`, the
+  checks job ends by uploading an artifact named after the git tree it tested
+  (`ci-green-<tree>`, kept 30 days); on a pull request that is the tree of the merge commit,
+  the one the trunk receives. On a push, the `reuse` job looks that artifact up and skips the
+  checks when it exists; the run still ends green, so the promotion and the deploy follow. A
+  tree nobody tested (the base moved before the merge, a direct push) gets the full run, and so
+  does a lookup that fails. Only this repository's own runs count: a fork can upload an artifact
+  of any name.
 - **Job names** read `<Category> (<what it runs> · …)`, the category one of `Checks` (several
   fast checks in one job), `Lint`, `Tests`, `E2E tests` or `Build`: the checks list says who
   does what without opening a log.
 - **Cost.** Every GitHub-hosted job bills at least one minute, so a check that takes seconds is
   a step of an existing job. A job that only reads its needs or calls `gh`, `git` and `jq` runs
-  on `ubuntu-slim`, a third of the cost of `ubuntu-latest`.
+  on `ubuntu-slim`, a third of the cost of `ubuntu-latest`. A run should end within about three
+  minutes: jobs that do not need each other run side by side, and a suite too slow for that is
+  made faster or cut to a smoke subset, the full one staying in the local `pnpm verify`. A job
+  that downloads at run time (`apt`, browsers) sets `timeout-minutes`: the default is six hours,
+  and a stalled mirror has billed thirty minutes. A macOS minute costs ten Linux ones: a macOS
+  job runs on pull requests only.
 
 ## Dependencies
 
@@ -72,8 +85,10 @@ What follows from it:
   report nothing before a workflow change merges.
 - **Shared logic.** Every workflow that writes or versions is a thin caller of this repository:
   change the logic here, never in a copy.
-- **Dependabot** checks daily at 10:00 Europe/Paris, targets `main` and groups minor and patch
-  updates. A third-party release waits a 7-day cooldown; this repository is ours and skips it.
+- **Dependabot** checks every Tuesday at 10:00 Europe/Paris, targets `main` and groups minor and
+  patch updates. One batch a week, because every update costs a CI run on the pull request, one
+  on the trunk and a deploy; security updates ignore the schedule. A third-party release waits a
+  7-day cooldown; this repository is ours and skips it.
 - **A patch or a minor merges itself.** `automerge.yml` arms GitHub's auto-merge, and GitHub
   squash-merges once `CI passed` is green, as long as the pull request still holds Dependabot's
   single commit.
