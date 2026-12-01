@@ -34,8 +34,8 @@ jobs:
       - if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
         run: exit 1
 
-  # Every caller adopts a release the next Tuesday, and a site that adopts one redeploys production:
-  # only a change to a reusable workflow is worth one. Docs, tests and this file are not.
+  # Every caller adopts a release on its next Monday or Thursday run, and a site that adopts one
+  # redeploys production: only a reusable workflow change is worth one, not docs, tests or this file.
   changes:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
