@@ -72,8 +72,10 @@ What follows from it:
   report nothing before a workflow change merges.
 - **Shared logic.** Every workflow that writes or versions is a thin caller of this repository:
   change the logic here, never in a copy.
-- **Dependabot** checks daily at 10:00 Europe/Paris, targets `main` and groups minor and patch
-  updates. A third-party release waits a 7-day cooldown; this repository is ours and skips it.
+- **Dependabot** checks every Tuesday at 10:00 Europe/Paris, targets `main` and groups minor and
+  patch updates. One batch a week, because every update costs a CI run on the pull request, one
+  on the trunk and a deploy; security updates ignore the schedule. A third-party release waits a
+  7-day cooldown; this repository is ours and skips it.
 - **A patch or a minor merges itself.** `automerge.yml` arms GitHub's auto-merge, and GitHub
   squash-merges once `CI passed` is green, as long as the pull request still holds Dependabot's
   single commit.
