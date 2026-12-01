@@ -58,6 +58,14 @@ What follows from it:
   ruleset. A repository whose CI lacks it merges only through a bypass.
 - **CI runs on pull requests and on every push to a trunk.** `promote.yml` reads the run on
   `develop`; the deploy and the release follow the run on `main`.
+- **A trunk push repeats no check its tree already passed.** Where there is a `develop`, the
+  checks job ends by uploading an artifact named after the git tree it tested
+  (`ci-green-<tree>`, kept 30 days); on a pull request that is the tree of the merge commit,
+  the one the trunk receives. On a push, the `reuse` job looks that artifact up and skips the
+  checks when it exists; the run still ends green, so the promotion and the deploy follow. A
+  tree nobody tested (the base moved before the merge, a direct push) gets the full run, and so
+  does a lookup that fails. Only this repository's own runs count: a fork can upload an artifact
+  of any name.
 - **Job names** read `<Category> (<what it runs> · …)`, the category one of `Checks` (several
   fast checks in one job), `Lint`, `Tests`, `E2E tests` or `Build`: the checks list says who
   does what without opening a log.
