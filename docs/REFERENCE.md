@@ -63,7 +63,12 @@ What follows from it:
   does what without opening a log.
 - **Cost.** Every GitHub-hosted job bills at least one minute, so a check that takes seconds is
   a step of an existing job. A job that only reads its needs or calls `gh`, `git` and `jq` runs
-  on `ubuntu-slim`, a third of the cost of `ubuntu-latest`.
+  on `ubuntu-slim`, a third of the cost of `ubuntu-latest`. A run should end within about three
+  minutes: jobs that do not need each other run side by side, and a suite too slow for that is
+  made faster or cut to a smoke subset, the full one staying in the local `pnpm verify`. A job
+  that downloads at run time (`apt`, browsers) sets `timeout-minutes`: the default is six hours,
+  and a stalled mirror has billed thirty minutes. A macOS minute costs ten Linux ones: a macOS
+  job runs on pull requests only.
 
 ## Dependencies
 
